@@ -1,17 +1,63 @@
-### MCQ Hugo Module Built on top of HbStack
+# ags-mcq — multiple-choice quizzes for Hugo
 
-This module is used to create multiple choice questions in a Hugo website. It is a simple module that allows you to embed MCQ in a Hugo Site
-to use multiple choice questions. The module is designed to be easy to use and to provide a simple way to have multiple choice options
-displayed in Bootstrap accordion. The contents are displayed in a Bootstrap card component.
+A Hugo module for adding multiple-choice questions to a Hugo site, built on top of HBStack.
 
-To embed in a markdown file, use the following shortcode:
+You write the questions in a YAML file, and the module shows them as a Bootstrap accordion, each inside a Bootstrap card.
+
+![An MCQ rendered by the module](./images/mcq.png)
+
+## Requirements
+
+The module needs these four modules in your site's config:
+
+```toml
+[[module.imports]]
+path = "github.com/hbstack/bootstrap"
+
+[[module.imports]]
+path = "github.com/hugomods/bootstrap"
+
+[[module.imports]]
+path = "github.com/hugomods/icons"
+
+[[module.imports]]
+path = "github.com/twbs/icons"
+```
+
+## Install
+
+Add the module to your `hugo.yaml` or `module.yaml`:
+
+```yaml
+module:
+  imports:
+    - path: github.com/agsayyed/ags-mcq
+```
+
+Then download it:
+
+```bash
+hugo mod get -u
+```
+
+## Usage
+
+1. Put a YAML file of questions in your site's `data` folder.
+2. Add the shortcode to any Markdown page, giving the file's path inside `data`:
 
 ```go
 {{< ags-mcq "folder_name.file_name" >}}
 ```
 
-The shortcode takes the path to the file as an argument. The file should be in the `data` folder of the Hugo site. The format of the file is
-`yaml` and following convention is used.
+For example, for the file `data/qa/mcq.yml`, use:
+
+```go
+{{< ags-mcq "qa.mcq" >}}
+```
+
+> Note: leave out the `data` folder and the file extension. Files have been tested with the `.yml` extension, not `.yaml`.
+
+### Question file format
 
 ```yaml
 - question: 'What is the difference between LLMs and GPTs?'
@@ -34,70 +80,32 @@ The shortcode takes the path to the file as an argument. The file should be in t
   show: true
 ```
 
-For example, if file `mcq.yml` resides under a sub folder of the data directory name `qa`, so to embed the MCQ in a markdown file, use the
-following shortcode:
+| Field | Meaning |
+| --- | --- |
+| `question` | The question text |
+| `options` | The answer choices |
+| `answer` | The correct option, written exactly as in `options` |
+| `weight` | Optional. Reserved for future use; questions currently show in file order |
+| `show` | Optional. Reserved for future use |
 
-```go
-{{< ags-mcq "qa.mcq" >}}
-```
+### Development mode logs
 
-> Note: No need to add the extension of the file and even the `data` name. Just provide the path to the file. The files are tested with
-> `.yml` extension and not with `.yaml` extension.
+When your site runs with `-e development`, the browser's developer console shows some info and log messages. This is intentional. In production mode, no logs are shown.
 
-The module will render the MCQ as shown below:
+## Developing the module
 
-![mcq.png](./images/mcq.png)
+- **Module replacement:** when working on the module locally, point your test site at your local copy. You can do this with a `replace` line in `go.mod` (the most reliable way) or in your site's development config.
+- **Check the mounts:** wherever you do the replacement, make sure the module's folders are mounted correctly, or the module will not behave as expected.
+- **Test one module at a time:** if you test two modules in one site, a later mount can replace an earlier one. Test them separately.
 
----
+## Package information
 
-### Package information
+The module is published under the `agsayyed` GitHub organisation. Inside, it is built with the name `mcq`, while the package folder is named `ags-mcq`. See `package.json` for basic package details.
 
-Package.json provides basic information. The module is itself built with the name `mcq` while the package folder name is `ags-mcq`. It is
-published on GitHub under the organisation name `agsayyed`.
+## Versioning
 
-To install the module, add the path in hugo.yaml or module.yaml file as shown below:
+Releases are tagged using [semantic versioning](https://semver.org/). You can also run `npm version patch`, `npm version minor` or `npm version major` to bump the version.
 
-```yaml
-module:
-  imports:
-    - path: github.com/agsayyed/ags-mcq
-```
+## License
 
-And then use `hugo mod get -u` to get the module. If you use the module in your site and it is run with `-e development` flag, then the
-browser inspector window will show some info and logs, it is intentional and can be ignored. In production mode, it will not show any logs.
-
-### Git
-
-To provide versioning, tags are used with reference to semver. Even `npm version <patch, minor , major>` can also be used to update the
-version.
-
-### Replacement in Dev Mode
-
-- When building a module, it is must the replacement is done correctly. One way is to use a module replacment in `go.mod` file. The second
-  is to use it in the `config/development/parm.yaml or /hugo.ymal`.
-
-> Note: Go.mod is a safe and sound
-
-- No matter where the replacement is done, mounting should occur correctly, if not the behaviour is not achieve.
-- One problem face and time waisted was to test two moudles in one file , where one mount is replaced by the later mount. So test them
-  seprately.
-
-### Requirement
-
-- Moude depends upon four moudles defined in config file, they are shown below and is required for the moudle to work
-
-```toml
-[[module.imports]]
-path = "github.com/hbstack/bootstrap"
-
-[[module.imports]]
-path = "github.com/hugomods/bootstrap"
-
-[[module.imports]]
-path = "github.com/hugomods/icons"
-
-[[module.imports]]
-path = "github.com/twbs/icons"
-
----
-```
+MIT. See [LICENSE](./LICENSE).
