@@ -1,59 +1,59 @@
 import { MCQConfig } from '../config/mcq.config';
-import log from '../utils/mcqlogger'; // Import the logger
+import log from '../utils/mcqlogger';
 import { FeedbackManager } from '../components/FeedbackManager';
-import { UIManager } from '../managers/UIManager';
-import { MCQState } from '../types/mcq.types'; // Add this import
+import { MCQState } from '../types/mcq.types';
 import { MCQStateManager } from './MCQState';
-import { MCQHelper } from './MCQHelper'; // Import the helper class
-import { SoundManager } from './SoundManager'; // Import the SoundManager
+import { MCQHelper } from './MCQHelper';
+import { SoundManager } from './SoundManager';
 
 export class MCQController {
   private stateManager: MCQStateManager;
   private feedbackManager: FeedbackManager;
-  private uiManager: UIManager;
-  private helper: MCQHelper; // Add helper instance
-  private soundManager: SoundManager; // Add sound manager instance
+  private helper: MCQHelper;
+  private soundManager: SoundManager;
 
   constructor(totalQuestions: number) {
-    log.debug('MCQController: Initializing'); // Use separator method
-    this.soundManager = new SoundManager(); // Initialize sound manager
+    log.debug(`MCQController: Initializing with ${totalQuestions} questions`);
+    this.soundManager = new SoundManager();
     this.stateManager = new MCQStateManager(totalQuestions);
     this.feedbackManager = new FeedbackManager();
-    this.uiManager = new UIManager();
-    this.helper = new MCQHelper(this.stateManager); // Initialize helper
+    this.helper = new MCQHelper(this.stateManager);
     this.setupEventListeners();
-    this.initializeUI();
 
-    // Subscribe to state changes
+    // Subscribe to state changes before initializing UI
     this.stateManager.subscribe((state) => {
-      this.updateUI(state); // Update UI when state changes
+      this.updateUI(state);
     });
-  }
 
-  private getTotalQuestions(): number {
-    const cards = document.querySelectorAll('.mcq-card');
-    return cards.length;
+    this.initializeUI();
   }
 
   private initializeUI() {
     log.debug('Controller: Initializing UI');
-    this.hideAllCards();
-    this.showFirstCard();
+    this.showCard(0);
+    this.setNextButtonDisabled(true);
+    this.updateUI(this.stateManager.getState());
+  }
+
+  private setNextButtonDisabled(disabled: boolean) {
+    const nextButton = document.getElementById('next-button');
+    if (nextButton) {
+      if (disabled) {
+        nextButton.setAttribute('disabled', 'true');
+      } else {
+        nextButton.removeAttribute('disabled');
+      }
+      log.debug(`Controller: Next button ${disabled ? 'disabled' : 'enabled'}`);
+    }
   }
 
   private updateQuestionNumber(index: number) {
     const cards = document.querySelectorAll('.mcq-card');
-    const currentCard = cards[index] as HTMLElement;
+    const currentCard = cards[index] as HTMLElement | undefined;
+    if (!currentCard) return;
     const questionNumber = currentCard.querySelector('.question-number');
     if (questionNumber) {
       questionNumber.textContent = `Question ${index + 1}: `;
-    }
-  }
-
-  private showFirstCard() {
-    const cards = document.querySelectorAll('.mcq-card');
-    if (cards.length > 0) {
-      (cards[0] as HTMLElement).style.display = 'block';
     }
   }
 
@@ -77,9 +77,15 @@ export class MCQController {
     // Add appropriate styling
     element.classList.add(isCorrect ? 'correct' : 'incorrect');
 
+    // Extract question text without the ".question-number" prefix
+    const questionText =
+      card?.querySelector('.question-text')?.textContent?.trim() ||
+      card?.querySelector('.card-title')?.textContent?.replace(/^Question\s+\d+:\s*/, '').trim() ||
+      '';
+
     // Update state
     this.stateManager.updateAnswer({
-      question: card?.querySelector('.card-title')?.textContent || '',
+      question: questionText,
       userAnswer: element.innerText.trim(),
       correctAnswer: correctAnswer || '',
       isCorrect,
@@ -90,7 +96,8 @@ export class MCQController {
   }
 
   private handleAnswer(element: HTMLElement) {
-    this.soundManager.playClickSound(); // Play the click sound using SoundManager
+    log.debug(`Controller: Handling answer selection for Question ${this.stateManager.getCurrentQuestion() + 1}`);
+    this.soundManager.playClickSound();
     const isCorrect = this.checkAnswer(element);
     const feedback = element.closest('.mcq-card')?.getAttribute('data-feedback');
 
@@ -98,11 +105,7 @@ export class MCQController {
       this.feedbackManager.showFeedback(isCorrect, feedback ?? undefined);
     }
 
-    // Enable next button after answering
-    const nextButton = document.getElementById('next-button');
-    if (nextButton) {
-      nextButton.removeAttribute('disabled');
-    }
+    this.setNextButtonDisabled(false);
   }
 
   private setupEventListeners() {
@@ -136,24 +139,20 @@ export class MCQController {
   }
 
   private handleNextQuestion() {
-    log.debug('Controller: Handling next question');
     const currentIndex = this.stateManager.getCurrentQuestion();
-    log.debug(`Controller: Current index: ${currentIndex}`);
+    log.debug(`Controller: Next clicked on Question ${currentIndex + 1} (index ${currentIndex})`);
 
-    // Check if we're at the last question
-    if (currentIndex >= this.getTotalQuestions()) {
-      log.debug('Controller: Quiz complete');
+    if (!this.stateManager.moveToNextQuestion()) {
+      log.debug('Controller: Last question completed, finishing quiz');
       this.hideAllCards();
       this.handleQuizComplete();
       return;
     }
 
-    // Move to next question in state
-    if (this.stateManager.moveToNextQuestion()) {
-      const nextIndex = this.stateManager.getCurrentQuestion();
-      log.debug(`Controller: Moving to next card: ${nextIndex}`);
-      this.showCard(nextIndex - 1); // Adjust for 0-based array index
-    }
+    const nextIndex = this.stateManager.getCurrentQuestion();
+    log.debug(`Controller: Advancing to Question ${nextIndex + 1} (index ${nextIndex})`);
+    this.showCard(nextIndex);
+    this.setNextButtonDisabled(true);
   }
 
   private handleQuizComplete() {
@@ -170,9 +169,8 @@ export class MCQController {
   }
 
   private handleStartOver() {
-    // Clear all cards and reset state
+    log.debug('Controller: Starting quiz over');
     this.hideAllCards();
-    this.stateManager.reset();
 
     // Reset UI elements
     const startOverButton = document.getElementById('start-over-button');
@@ -195,23 +193,31 @@ export class MCQController {
       option.classList.remove('active', 'correct', 'incorrect');
     });
 
-    // Show first question
+    this.stateManager.reset();
     this.showCard(0);
+    this.setNextButtonDisabled(true);
   }
 
   private updateUI(state: MCQState) {
+    const attempted = this.stateManager.getAttemptedCount();
+    const progress = state.totalQuestions > 0 ? (attempted / state.totalQuestions) * 100 : 0;
+
     // Update progress bar
     const progressBar = document.getElementById('progress-bar');
     if (progressBar) {
-      const progress = (state.currentQuestion / state.totalQuestions) * 100;
       progressBar.style.width = `${progress}%`;
+      progressBar.setAttribute('aria-valuenow', String(Math.round(progress)));
     }
 
     // Update score with "Attempted Questions" label
     const score = document.getElementById('score');
     if (score) {
-      score.textContent = `Attempted Questions: ${state.currentQuestion} / ${state.totalQuestions}`;
+      score.textContent = `Attempted Questions: ${attempted} / ${state.totalQuestions}`;
     }
+
+    log.debug(
+      `Controller: UI updated - attempted=${attempted}/${state.totalQuestions}, currentQuestion=${state.currentQuestion + 1}, progress=${progress.toFixed(1)}%`
+    );
   }
 
   private hideAllCards() {

@@ -44,13 +44,14 @@ export class MCQHelper {
   }
 
   showDetailedSummary() {
-    log.debug('MCQHelper: Showing detailed summary');
+    const answers = this.stateManager.getState().answers;
+    log.debug(`MCQHelper: Showing detailed summary for ${answers.filter(Boolean).length} answers`);
     const summaryContainer = document.getElementById('summary-container');
     if (summaryContainer) {
-      const answers = this.stateManager.getState().answers;
       const detailedSummary = answers
-        .map(
-          (answer, index) => `
+        .map((answer, index) => {
+          if (!answer) return '';
+          return `
           <div class="card mb-2">
               <div class="card-body">
                   <h6>Question ${index + 1}</h6>
@@ -62,8 +63,8 @@ export class MCQHelper {
                   ${answer.feedback ? `<p class="text-muted">${answer.feedback}</p>` : ''}
               </div>
           </div>
-      `
-        )
+      `;
+        })
         .join('');
 
       summaryContainer.innerHTML = detailedSummary;

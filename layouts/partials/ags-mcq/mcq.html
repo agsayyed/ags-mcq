@@ -38,11 +38,12 @@
             <div
               class="card mcq-card"
               style="display: none;"
-              data-answer="{{ $item.answer }}">
+              data-answer="{{ $item.answer }}"
+              data-feedback="{{ with $item.feedback }}{{ . }}{{ end }}">
               <div class="card-body">
                 <h5 class="card-title">
                   <span class="question-number"></span>
-                  {{ $item.question }}
+                  <span class="question-text">{{ $item.question }}</span>
                 </h5>
                 <ul class="list-group list-group-flush">
                   {{- if reflect.IsSlice $item.options }}
@@ -69,7 +70,7 @@
         </div>
 
         <div class="d-flex justify-content-between align-items-center">
-          <button id="next-button" class="btn btn-primary">Next</button>
+          <button id="next-button" class="btn btn-primary" disabled>Next</button>
           <button
             id="start-over-button"
             class="btn btn-secondary"

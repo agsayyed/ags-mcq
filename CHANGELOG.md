@@ -5,6 +5,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-07
+
+### Fixed
+
+- Scoped all quiz SCSS rules in `assets/hb/modules/ags-mcq/scss/mcq.scss` under `#mcqAccordion`, `#mcq-container`, and `#summary-container` so Bootstrap classes (`.card`, `.card-body`, `.card-title`, `.list-group-item`, `.progress`) no longer leak into unrelated pages on consumer sites.
+- Added `[data-bs-theme='dark']` styling using HBStack/Bootstrap CSS custom properties (`--hb-*` / `--bs-*`) so quiz cards and options remain readable in dark mode while preserving the exact light-mode appearance.
+
+### Fixed
+
+- Fixed off-by-one 1-based indexing in `MCQStateManager` (started `currentQuestion` at `1` while `reset()` used `0`), which caused:
+  - Detailed summary at quiz completion to start at `Question 2` and go to `Question 11` (skipping empty `answers[0]`).
+  - `Attempted Questions` counter and progress bar to jump ahead (e.g., `2 / 10`) when clicking `Next` before answering the next question.
+  - `Start Over` to remain on Question 1 on the first `Next` click.
+- Fixed `initializeUI()` so Question 1 receives its `"Question 1: "` label via `showCard(0)`.
+- Prevented `correctAnswers` double-counting when changing an option selection on the same question.
+- Disabled `#next-button` until an option is selected on each question (initially, after `Next`, and after `Start Over`).
+- Wired `data-feedback` and `.question-text` in `layouts/partials/ags-mcq/mcq.html` so summary items don't duplicate `"Question N:"` and preserve optional feedback.
+- Added debug logging across `MCQStateManager`, `MCQController`, and `MCQHelper` transitions.
+
 ## [0.4.0] - 2026-05-22
 
 ### BREAKING CHANGES
