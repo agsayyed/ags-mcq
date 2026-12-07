@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-07
+
+### Changed
+
+- Updated `SoundManager` and `MCQConfig.soundVolume` (`0.25`) to play a gentle click sound on option selection, reset `currentTime` for rapid clicks, and fall back to a soft Web Audio API sine-wave tap when `/sounds/click.mp3` is unavailable or blocked.
+- Replaced `static/sounds/click.mp3` with a softer, short (`~0.24s`) UI select click sound from Mixkit (`2568-preview.mp3`).
+- Cleaned up repository for public release: renamed `Readme.md` to `README.md`, moved `ModuleReadMe.md` to `docs/architecture.md` (updated for `ags-mcq`), removed unused/scratch files, and untracked internal working notes in `.gitignore`.
+
 ## [0.4.1] - 2026-12-07
 
 ### Fixed

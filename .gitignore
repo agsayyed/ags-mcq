@@ -1,12 +1,17 @@
+# Dependencies & build outputs
 node_modules/
 public/
 resources/
 .hugo_build.lock
-node_modules/
-readme/
 package-lock.json
+_vendor/
+
+# Editor & local working notes
+.vscode/
+ags-mcq-kanban.md
+bug-reported/
+git-workflow.md
+readme/
+helper/
 buildREADME.md
 moduleReadMe.md
-helper/
-_vendor/
-/_vendor/*

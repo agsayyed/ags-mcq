@@ -8,14 +8,14 @@ When a user adds this to their markdown:
 
 <!--prettier-ignore-start-->
 ````markdown
-  {{< agsayyed/mcq "qa.mcq" >}}
+  {{< ags-mcq "qa.mcq" >}}
 ````
 <!--prettier-ignore-end-->
 
 The flow begins:
 
-1. Hugo processes shortcode in `layouts/shortcodes/agsayyed/mcq.html`
-2. Shortcode calls partial template `layouts/partials/agsayyed/mcq.html`
+1. Hugo processes shortcode in `layouts/shortcodes/ags-mcq.html`
+2. Shortcode calls partial template `layouts/partials/ags-mcq/mcq.html`
 3. YAML data is loaded from `data/qa/mcq.yml`
 
 ### HTML Template Processing
@@ -126,7 +126,7 @@ js/
    └── logger.ts           # Utility for logging
 ```
 
-### How Hugo HbStack Site Process Custom Scripts and Styles
+### How Hugo HBStack Sites Process Custom Scripts and Styles
 
 - `index.ts` file in `hb/modules/vendor` laods scripts and styles for the MCQ module.
 
